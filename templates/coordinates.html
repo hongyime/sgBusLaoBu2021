@@ -24,45 +24,43 @@
         <script
         src="https://maps.googleapis.com/maps/api/js?key=REDACTED_REVOKED_KEY&callback=initMap&libraries=&v=weekly"
         async></script>
-        <script>
+        <script src = "https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
+        <script type="text/javascript">
+            console.log('helloworld');
             function initMap() {
-                const myLatLng = { lat: {{ userlat }}, lng: {{ userlon }} };
-                const busicon = {
-                        url: "../static/bus.png",
-                        size: new google.maps.Size(20, 20),
-                    };
+                const myLatLng = { lat: 1.368326, lng: 103.805003 };
+                
+
                 const map = new google.maps.Map(document.getElementById("map"), {
-                    zoom: 16,
+                    zoom: 12,
                     center: myLatLng,
                     scaleControl: false,
                     mapTypeControl: false,
                     });
-                var transitLayer = new google.maps.TransitLayer();
-                transitLayer.setMap(map);
                 
                 new google.maps.Marker({
                     position: myLatLng,
                     map,
-                    title: "You",
+                    title: "Centre",
                     optimized: true,
                 });
+                var coordinates = $.getJSON( "../static/coordinates.json", function() {
+                    var coords = JSON.parse(coordinates.responseText);
                 
-                console.log(jsondata)
-                // for (let i = 0; i < {{ data }}.length; i++) {
-                //     const busstop = {{ data }}[i];
-                //     console.log(busstop)
-                //     new google.maps.Marker({
-                //         position: { lat: busstop['busstoplat'], lng: busstop['busstoplon'] },
-                //         map,
-                //         icon: busicon,
-                //         title: busstop["board_busstopdescription"],
-                //         optimized: true,
-                //         zIndex: 1,
-                //     });
-                // }
-
-            }
-            
+                    for (var i = 0; i < coords.length; i++) {
+                        console.log(coordinates[i])
+                        var coordinate = coords[i]
+                        var marker = new google.maps.Marker({
+                            position: coordinate,
+                            map,
+                            title: coordinate,
+                            optimized: true,
+                        });
+                    };
+                });
+                
+            }      
+           
         </script>
         <!-- Styling -->
         <style>
@@ -130,7 +128,7 @@
                 Everyone who used this app are listed here.
             </h4>
             <h4>
-                Information displayed are inaccurate? Don't worry!<br>Click the button below to refresh.
+                No coordinates listed? Don't worry!<br>Click the button below to refresh.
             </h4>
             <form id='form2' action='/coordinates' method='GET'>
                 <button id='button' type="submit" class="btn btn-primary btn-block btn-large">Refresh</button>
@@ -142,7 +140,7 @@
         <div class = "table">
             <table class="sortable">
                 <tr>
-                    <th><h3>Coordinates</h3></th>              
+                    <th><h3>(longitude, latitude)</h3></th>              
                 <tr>
      
                 {% if data|length %}
